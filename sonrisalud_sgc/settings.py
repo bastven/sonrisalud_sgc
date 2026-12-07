@@ -1,9 +1,6 @@
 import os
 from pathlib import Path
 from dotenv import load_dotenv
-import pymysql
-
-pymysql.install_as_MySQLdb()
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -20,6 +17,12 @@ ALLOWED_HOSTS = [
     h.strip()
     for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
     if h.strip()
+]
+
+CSRF_TRUSTED_ORIGINS = [
+    u.strip()
+    for u in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
+    if u.strip()
 ]
 
 INSTALLED_APPS = [
@@ -40,6 +43,7 @@ AUTH_USER_MODEL = "accounts.Usuario"
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
@@ -103,6 +107,14 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.WhiteNoiseStorage",
+    },
+}
 
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -130,9 +142,6 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "sonrisalud_sgc.exceptions.custom_drf_exception_handler",
 }
 
-from django.db.backends.mysql.base import DatabaseWrapper
-
-DatabaseWrapper.check_database_version_supported = lambda self: None
 
 # --- Configuración MongoDB para Auditoría NoSQL ---
 MONGO_AUDITORIA_ENABLED = os.environ.get("MONGO_AUDITORIA_ENABLED", "True").strip().lower() in (
