@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Cálculo Subvención SERPSALUD — Sonrisalud{% endblock %}
+
+{% block content %}
+<div class="hero-banner-ss p-3 p-md-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="kpi-icon-circle bg-primary text-white">
+            <i class="bi bi-calculator-fill"></i>
+        </div>
+        <div>
+            <h4 class="fw-bold mb-0">Cálculo de subvención Serpsalud</h4>
+            <p class="text-muted small mb-0">Calcula el monto de subvención y copago del paciente según su tramo socioeconómico.</p>
+        </div>
+    </div>
+    {% if escala_actual %}
+    <span class="badge bg-white text-dark border px-3 py-2 rounded-3">
+        <i class="bi bi-file-earmark-check text-success me-1"></i> Escala v{{ escala_actual.version }} (hasta {{ escala_actual.vigente_hasta }})
+    </span>
+    {% endif %}
+</div>
+
+{% if error_escala %}
+<div class="alert alert-warning border-warning d-flex align-items-center gap-2 rounded-3" role="alert">
+    <i class="bi bi-exclamation-triangle-fill fs-4 text-warning"></i>
+    <div>
+        <strong>Escala no disponible:</strong> {{ error_escala }}
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-4">
+    <!-- Columna Izquierda: Búsqueda + Tarjeta Paciente + Atenciones -->
+    <div class="col-lg-7">
+        <div class="card-ss p-3 p-md-4 mb-4">
+            <label class="form-label fw-bold small">Buscar paciente por RUT</label>
+            <form method="get" class="input-group mb-3">
+                <input type="text" name="rut" value="{{ rut_busqueda }}" class="form-control" placeholder="Ej: 12.345.678-9">
+                <button type="submit" class="btn btn-ss-primary px-4">
+                    <i class="bi bi-search"></i>
+                </button>
+            </form>
+
+            {% if paciente %}
+            <div class="p-3 rounded-4 border bg-light d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="kpi-icon-circle bg-primary-subtle text-primary" style="width: 50px; height: 50px;">
+                        <i class="bi bi-person-fill fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="fw-bold">{{ paciente.nombre_completo }}</div>
+                        <div class="text-muted small">RUT: {{ paciente.rut }}</div>
+                        <div class="text-muted small"><i class="bi bi-telephone me-1"></i>{{ paciente.contacto|default:"Sin teléfono" }}</div>
+                    </div>
+                </div>
+                <div class="border-start ps-3">
+                    <div class="text-muted small">Clasificación socioeconómica</div>
+                    <span class="badge bg-success-subtle text-success fs-6 px-3 py-1 rounded-pill">
+                        Tramo {{ paciente.clasificacion_socioeconomica }}
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if paciente %}
+        <div class="card-ss p-3 p-md-4">
+            <h6 class="fw-bold mb-3">Atenciones y procedimientos del paciente</h6>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Diagnóstico</th>
+                            <th>Arancel Total</th>
+                            <th>Seleccionar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for at in atenciones %}
+                        <tr class="{% if atencion_seleccionada and atencion_seleccionada.id_atencion == at.id_atencion %}table-info{% endif %}">
+                            <td class="fw-bold">#{{ at.id_atencion }}</td>
+                            <td>{{ at.fecha|date:"d/m/Y" }}</td>
+                            <td>{{ at.diagnostico|truncatechars:45 }}</td>
+                            <td class="fw-semibold">${{ at.presupuesto_total|floatformat:0 }}</td>
+                            <td>
+                                <a href="?rut={{ paciente.rut }}&atencion={{ at.id_atencion }}" class="btn btn-sm btn-outline-primary rounded-3">
+                                    Seleccionar
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-3">Este paciente aún no tiene atenciones clínicas registradas.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Columna Derecha: Resultado del cálculo y Copago -->
+    <div class="col-lg-5">
+        <div class="card-ss p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0"><i class="bi bi-receipt text-primary me-2"></i>Resultado del cálculo</h5>
+            </div>
+
+            {% if atencion_seleccionada %}
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Arancel total (valor sin subsidio)</span>
+                <span class="fw-bold">${{ atencion_seleccionada.presupuesto_total|floatformat:0 }}</span>
+            </div>
+
+            {% if atencion_seleccionada.detalles.all %}
+            <div class="py-2 border-bottom small">
+                <div class="text-muted fw-semibold mb-1">Procedimientos incluidos:</div>
+                {% for det in atencion_seleccionada.detalles.all %}
+                <div class="d-flex justify-content-between">
+                    <span>{{ det.procedimiento.nombre }} (x{{ det.cantidad }})</span>
+                    <span>${{ det.subtotal|floatformat:0 }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if calculo_preview %}
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Tramo aplicado</span>
+                <span class="fw-bold">{{ calculo_preview.nombre_tramo }}</span>
+            </div>
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">% Subsidio SERPSALUD</span>
+                <span class="fw-bold text-primary">{{ calculo_preview.porcentaje_subsidio }}%</span>
+            </div>
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Aporte subvención SERPSALUD</span>
+                <span class="fw-bold text-success">${{ calculo_preview.monto_subsidiado|floatformat:0 }}</span>
+            </div>
+
+            <div class="p-3 my-3 rounded-4 d-flex align-items-center justify-content-between" style="background-color: #d9f3ef;">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-coin fs-1" style="color: #0e9f96;"></i>
+                    <div>
+                        <div class="small fw-bold text-uppercase" style="color: #0b7e77;">Copago / Aporte particular</div>
+                        <div class="display-6 fw-bold mb-0" style="color: #0b7e77;">${{ calculo_preview.copago|floatformat:0 }}</div>
+                    </div>
+                </div>
+            </div>
+            {% elif liquidacion_existente %}
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Tramo liquidado</span>
+                <span class="fw-bold">Tramo {{ liquidacion_existente.tramo }} ({{ liquidacion_existente.porcentaje_subsidio }}%)</span>
+            </div>
+            <div class="d-flex justify-content-between py-2 border-bottom">
+                <span class="text-muted">Aporte subvención SERPSALUD</span>
+                <span class="fw-bold text-success">${{ liquidacion_existente.monto_subsidiado|floatformat:0 }}</span>
+            </div>
+            <div class="p-3 my-3 rounded-4 d-flex align-items-center justify-content-between" style="background-color: #d9f3ef;">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="bi bi-coin fs-1" style="color: #0e9f96;"></i>
+                    <div>
+                        <div class="small fw-bold text-uppercase" style="color: #0b7e77;">Copago / Aporte particular confirmado</div>
+                        <div class="display-6 fw-bold mb-0" style="color: #0b7e77;">${{ liquidacion_existente.copago|floatformat:0 }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="p-2 rounded-3 bg-info-subtle small text-dark mb-3">
+                <i class="bi bi-info-circle-fill text-info me-1"></i>
+                Este monto debe confirmarse para generar la liquidación auditable en el sistema.
+            </div>
+
+            <form method="post" class="d-flex flex-wrap gap-2">
+                {% csrf_token %}
+                <input type="hidden" name="rut" value="{{ paciente.rut }}">
+                <input type="hidden" name="id_atencion" value="{{ atencion_seleccionada.id_atencion }}">
+                <button type="submit" name="accion" value="simular" class="btn btn-outline-primary flex-grow-1">
+                    <i class="bi bi-calculator me-1"></i> Calcular subvención
+                </button>
+                <button type="submit" name="accion" value="confirmar" class="btn btn-ss-primary flex-grow-1">
+                    <i class="bi bi-check-lg me-1"></i> Confirmar registro financiero
+                </button>
+            </form>
+            {% else %}
+            <p class="text-muted small mb-0">Busca un paciente por RUT y selecciona una atención clínica para calcular el subsidio y copago correspondiente.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

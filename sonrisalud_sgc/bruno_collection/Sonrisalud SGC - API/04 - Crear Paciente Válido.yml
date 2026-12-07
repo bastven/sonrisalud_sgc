@@ -1,0 +1,34 @@
+info:
+  name: 04 - Crear Paciente Válido
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{base_url}}/api/pacientes/"
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: Referer
+      value: "{{base_url}}/api/pacientes/"
+    - name: X-CSRFToken
+      value: DMq9S97Gl6MnATzfaQ5gTq0tjyUqk9RyDMq9S97Gl6MnATzfaQ5gTq0tjyUqk9Ry
+  body:
+    type: json
+    data: |-
+      {
+        "rut": "17.456.789-K",
+        "nombres": "Camila Antonia",
+        "apellidos": "Rojas Morales",
+        "contacto": "+56 9 8123 4567",
+        "clasificacion_socioeconomica": "B",
+        "activo": true
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,446 @@
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap');
+
+:root {
+    --ss-teal: #0e9f96;
+    --ss-teal-dark: #0b7e77;
+    --ss-teal-soft: #e0f5f3;
+    --ss-blue: #1d70b8;
+    --ss-blue-soft: #e6f0fa;
+    --ss-bg: #eef5f9;
+    --ss-card-border: #dce7ef;
+    --ss-text-main: #1e293b;
+    --ss-text-muted: #64748b;
+}
+
+body {
+    background-color: var(--ss-bg);
+    color: var(--ss-text-main);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+/* =========================================================
+   1. CABECERA SUPERIOR Y BÚSQUEDA GLOBAL
+   ========================================================= */
+.topbar-ss {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--ss-card-border);
+    height: 68px;
+    z-index: 1030;
+}
+
+.brand-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+}
+
+.brand-title {
+    color: var(--ss-teal-dark);
+    font-weight: 800;
+    font-size: 1.35rem;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+}
+
+.brand-subtitle {
+    color: var(--ss-text-muted);
+    font-size: 0.72rem;
+    display: block;
+}
+
+.global-rut-search {
+    background-color: #f1f5f9;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.6rem;
+    padding: 0.35rem 0.85rem;
+    max-width: 380px;
+    width: 100%;
+}
+
+.global-rut-search input {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 0.88rem;
+    width: 100%;
+    color: var(--ss-text-main);
+}
+
+/* =========================================================
+   2. MENÚ LATERAL Y ESLOGAN
+   ========================================================= */
+.sidebar-ss {
+    width: 245px;
+    min-height: calc(100vh - 68px);
+    background: linear-gradient(180deg, #f8fbfd 0%, #e4f1f8 100%);
+    border-right: 1px solid var(--ss-card-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: margin-left 0.25s ease;
+}
+
+.sidebar-ss.collapsed {
+    margin-left: -245px;
+}
+
+.sidebar-ss .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #334155;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 0.7rem 0.95rem;
+    border-radius: 0.65rem;
+    margin-bottom: 0.3rem;
+    transition: all 0.15s ease;
+}
+
+.sidebar-ss .nav-link i {
+    font-size: 1.1rem;
+    color: #475569;
+}
+
+.sidebar-ss .nav-link:hover,
+.sidebar-ss .nav-link.active {
+    background-color: #d7edf8;
+    color: #0f4c81;
+}
+
+.sidebar-ss .nav-link.active i,
+.sidebar-ss .nav-link:hover i {
+    color: var(--ss-teal-dark);
+}
+
+.sidebar-slogan {
+    text-align: center;
+    padding: 1.5rem 0.75rem;
+    margin-top: auto;
+    border-radius: 16px;
+    background: radial-gradient(circle at 20% 80%, rgba(29, 112, 184, 0.14), transparent 65%),
+                linear-gradient(180deg, rgba(232, 246, 250, 0.35) 0%, rgba(214, 238, 248, 0.75) 100%);
+}
+
+.sidebar-slogan-text {
+    font-family: 'Caveat', cursive;
+    font-size: 1.55rem;
+    line-height: 1.08;
+    font-weight: 700;
+    color: #1676a8;
+    margin-top: 0.35rem;
+}
+
+/* =========================================================
+   3. TARJETAS, BANNERS, KPIs Y BOTONES
+   ========================================================= */
+.card-ss {
+    background-color: #ffffff;
+    border: 1px solid var(--ss-card-border);
+    border-radius: 0.95rem;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+
+.hero-banner-ss {
+    background: linear-gradient(135deg, #ffffff 0%, #ebf6fc 100%);
+    border: 1px solid var(--ss-card-border);
+    border-radius: 1rem;
+}
+
+.banner-ss {
+    background: linear-gradient(90deg, #f0f9fc 0%, #e5f3fa 100%);
+    border: 1px solid #d7ebf5;
+    border-radius: 16px;
+    padding: 1.35rem 1.5rem;
+}
+
+.fecha-chip-ss {
+    background: #ffffff;
+    border: 1px solid #dce8f0;
+    border-radius: 10px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #1e293b;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.cita-banner-ss {
+    font-family: 'Caveat', cursive;
+    font-size: 1.35rem;
+    line-height: 1.1;
+    color: #1d70b8;
+    margin-bottom: 0;
+}
+
+.kpi-card-ss {
+    background: #ffffff;
+    border: 1px solid var(--ss-card-border);
+    border-radius: 0.9rem;
+    padding: 1rem 1.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    height: 100%;
+}
+
+.kpi-card-featured {
+    background: linear-gradient(135deg, #1b8a99 0%, #146c88 100%);
+    color: #ffffff;
+    border: none;
+}
+
+.kpi-icon-circle {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.btn-ss-primary {
+    background-color: var(--ss-teal);
+    border-color: var(--ss-teal);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.6rem;
+}
+
+.btn-ss-primary:hover {
+    background-color: var(--ss-teal-dark);
+    border-color: var(--ss-teal-dark);
+    color: #ffffff;
+}
+
+.btn-ss-blue {
+    background-color: var(--ss-blue);
+    border-color: var(--ss-blue);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.6rem;
+}
+
+.btn-ss-blue:hover {
+    background-color: #155893;
+    color: #ffffff;
+}
+
+.quick-link-tile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid #e2ecf3;
+    border-radius: 0.75rem;
+    background-color: #f9fcfe;
+    text-decoration: none;
+    color: var(--ss-text-main);
+    transition: all 0.15s ease;
+}
+
+.quick-link-tile:hover {
+    background-color: #ebf6fc;
+    border-color: #b8daee;
+    color: #0f4c81;
+}
+
+/* =========================================================
+   4. ESTADOS DE CITAS Y GRILLA SEMANAL
+   ========================================================= */
+.badge-pill-ss {
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.78rem;
+    display: inline-block;
+}
+
+.badge-estado-Confirmada { background-color: #dcfce7; color: #15803d; }
+.badge-estado-Reservada  { background-color: #dbeafe; color: #1d4ed8; }
+.badge-estado-Atendida   { background-color: #e2e8f0; color: #334155; }
+.badge-estado-Cancelada  { background-color: #fee2e2; color: #b91c1c; }
+
+.tabla-semanal-ss {
+    border-collapse: separate;
+    border-spacing: 6px;
+}
+
+.tabla-semanal-ss thead th {
+    border-radius: 12px;
+    border: 1px solid #dce7ef;
+    background-color: #f8fbfd;
+    padding: 0.65rem 0.5rem;
+}
+
+.tabla-semanal-ss tbody td.hora-col-ss {
+    border-radius: 12px;
+    border: 1px solid #dce7ef;
+    background-color: #f8fbfd;
+    font-weight: 700;
+    color: #475569;
+    width: 82px;
+    text-align: center;
+    vertical-align: middle;
+}
+
+.tabla-semanal-ss tbody td.celda-slot-ss {
+    border-radius: 12px;
+    border: 1px solid #dce7ef;
+    background-color: #ffffff;
+    padding: 0.35rem;
+    min-width: 150px;
+    height: 66px;
+    vertical-align: middle;
+}
+
+.bloque-cita-ss {
+    border-radius: 10px;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.78rem;
+    line-height: 1.25;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.slot-disponible-ss {
+    border-radius: 10px;
+    background-color: #f8fbfd;
+    color: #94a3b8;
+    font-size: 0.76rem;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.slot-cita {
+    border-radius: 8px;
+    padding: 0.45rem 0.6rem;
+    font-size: 0.82rem;
+    line-height: 1.25;
+}
+
+.estado-confirmada {
+    background-color: #d1fae5;
+    color: #065f46;
+    border: 1px solid #6ee7b7;
+}
+
+.estado-reservada {
+    background-color: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #93c5fd;
+}
+
+.estado-atendida {
+    background-color: #e5e7eb;
+    color: #374151;
+    border: 1px solid #d1d5db;
+}
+
+.estado-cancelada {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+}
+
+.bloque-cita-ss.estado-Confirmada,
+.bloque-cita-ss.estado-confirmada {
+    background-color: #d1fae5 !important;
+    color: #065f46 !important;
+    border: 1px solid #6ee7b7 !important;
+}
+
+.bloque-cita-ss.estado-Reservada,
+.bloque-cita-ss.estado-reservada {
+    background-color: #dbeafe !important;
+    color: #1e40af !important;
+    border: 1px solid #93c5fd !important;
+}
+
+.bloque-cita-ss.estado-Atendida,
+.bloque-cita-ss.estado-atendida {
+    background-color: #e5e7eb !important;
+    color: #374151 !important;
+    border: 1px solid #cbd5e1 !important;
+}
+
+.bloque-cita-ss.estado-Cancelada,
+.bloque-cita-ss.estado-cancelada {
+    background-color: #fee2e2 !important;
+    color: #991b1b !important;
+    border: 1px solid #fca5a5 !important;
+}
+
+/* =========================================================
+   5. PANTALLA DE LOGIN
+   ========================================================= */
+.login-bg-ss {
+    min-height: 100vh;
+    background: radial-gradient(circle at 15% 20%, #d8eff9 0%, #eef6fb 45%, #cfe7f5 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.login-card-ss {
+    background: rgba(255, 255, 255, 0.96);
+    border: 1px solid #d9e8f2;
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 32px rgba(15, 76, 129, 0.08);
+    max-width: 430px;
+    width: 100%;
+}
+
+/* =========================================================
+   6. RESPONSIVE Y MENÚ FIJO EN ESCRITORIO
+   ========================================================= */
+@media (min-width: 769px) {
+    .sidebar-ss {
+        position: fixed !important;
+        top: 68px;
+        left: 0;
+        bottom: 0;
+        width: 245px;
+        height: calc(100vh - 68px);
+        overflow-y: auto;
+        z-index: 1020;
+    }
+
+    .sidebar-ss.collapsed {
+        margin-left: -245px;
+    }
+
+    .sidebar-ss ~ main {
+        margin-left: 245px;
+        transition: margin-left 0.25s ease;
+    }
+
+    .sidebar-ss.collapsed ~ main {
+        margin-left: 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .sidebar-ss {
+        margin-left: -245px;
+        position: fixed;
+        top: 68px;
+        bottom: 0;
+        width: 245px;
+        overflow-y: auto;
+        z-index: 1020;
+    }
+
+    .sidebar-ss.show-mobile {
+        margin-left: 0;
+    }
+}

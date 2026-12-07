@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Dashboard — Sonrisalud{% endblock %}
+
+{% block content %}
+<div class="hero-banner-ss p-3 p-md-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+    <div>
+        <h3 class="fw-bold mb-1">¡Hola, {{ user.nombre_completo|default:user.username }}!</h3>
+        <p class="text-muted mb-0 small">Aquí puedes revisar tus citas de hoy y acceder rápidamente a la información de tus pacientes.</p>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-white text-dark border px-3 py-2 rounded-3 shadow-sm">
+            <i class="bi bi-calendar3 text-primary me-1"></i> {% now "l, d \d\e F \d\e Y" %}
+        </span>
+        <div class="d-none d-xl-block text-end fst-italic small" style="color: #1d70b8;">
+            “Un paciente informado,<br>una sonrisa para toda la vida”
+        </div>
+    </div>
+</div>
+
+<!-- 4 Tarjetas KPI -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card-ss kpi-card-featured">
+            <div class="kpi-icon-circle bg-white bg-opacity-25 text-white">
+                <i class="bi bi-calendar-event-fill"></i>
+            </div>
+            <div>
+                <div class="fs-3 fw-bold lh-1">{{ total_citas_hoy }}</div>
+                <div class="small opacity-90">Citas de hoy</div>
+                <a href="{% url 'agenda' %}" class="text-white small text-decoration-none fw-semibold">Ver todas →</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card-ss">
+            <div class="kpi-icon-circle bg-success-subtle text-success">
+                <i class="bi bi-check-circle-fill"></i>
+            </div>
+            <div>
+                <div class="fs-3 fw-bold lh-1">{{ confirmadas_hoy }}</div>
+                <div class="text-muted small">Confirmadas</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card-ss">
+            <div class="kpi-icon-circle bg-primary-subtle text-primary">
+                <i class="bi bi-clock-fill"></i>
+            </div>
+            <div>
+                <div class="fs-3 fw-bold lh-1">{{ reservadas_hoy }}</div>
+                <div class="text-muted small">Reservadas</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+        <div class="kpi-card-ss">
+            <div class="kpi-icon-circle bg-secondary-subtle text-secondary">
+                <i class="bi bi-person-check-fill"></i>
+            </div>
+            <div>
+                <div class="fs-3 fw-bold lh-1">{{ atendidas_hoy }}</div>
+                <div class="text-muted small">Atendidas</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Columna Principal: Tabla Mi agenda de hoy -->
+    <div class="col-lg-8">
+        <div class="card-ss p-3 p-md-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">
+                    <i class="bi bi-calendar2-check text-primary me-2"></i>Mi agenda de hoy
+                </h5>
+                <a href="{% url 'agenda' %}" class="small fw-semibold text-decoration-none" style="color: #1d70b8;">
+                    Ver agenda completa →
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-2">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Hora</th>
+                            <th>Paciente</th>
+                            <th>RUT</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cita in citas_hoy %}
+                        <tr>
+                            <td class="fw-semibold">{{ cita.fecha_hora|date:"H:i" }}</td>
+                            <td>{{ cita.paciente.nombre_completo }}</td>
+                            <td class="text-muted small">{{ cita.paciente.rut }}</td>
+                            <td>{{ cita.motivo }}</td>
+                            <td>
+                                <span class="badge-pill-ss badge-estado-{{ cita.estado }}">{{ cita.estado }}</span>
+                            </td>
+                            <td>
+                                {% if user.nombre_rol == "Odontologo" or user.nombre_rol == "Admin" or user.is_superuser %}
+                                <a href="{% url 'ficha_clinica' cita.paciente.id_paciente %}" class="btn btn-sm btn-outline-primary rounded-3" title="Abrir ficha clínica">
+                                    <i class="bi bi-file-earmark-medical"></i> Ficha
+                                </a>
+                                {% else %}
+                                <a href="{% url 'agenda' %}" class="btn btn-sm btn-outline-secondary rounded-3">
+                                    <i class="bi bi-three-dots"></i>
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">
+                                No hay citas programadas para hoy. Puedes revisar o agendar horas en <a href="{% url 'agenda' %}">Agenda Médica</a>.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Leyenda inferior de estados -->
+            <div class="d-flex flex-wrap gap-3 pt-2 border-top small text-muted">
+                <span><i class="bi bi-circle-fill text-success me-1"></i> Confirmada</span>
+                <span><i class="bi bi-circle-fill text-primary me-1"></i> Reservada</span>
+                <span><i class="bi bi-circle-fill text-secondary me-1"></i> Atendida</span>
+                <span><i class="bi bi-circle-fill text-danger me-1"></i> Cancelada</span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card-ss p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-bell text-primary me-1"></i> Recordatorios clínicos</h6>
+                    <div class="p-2 rounded-3 bg-warning-subtle text-dark small mb-2">
+                        <i class="bi bi-exclamation-triangle-fill text-warning me-1"></i>
+                        Verifica siempre las alertas de alergias antes de iniciar un procedimiento.
+                    </div>
+                    <div class="p-2 rounded-3 bg-info-subtle text-dark small">
+                        <i class="bi bi-info-circle-fill text-info me-1"></i>
+                        Recuerda confirmar las liquidaciones SERPSALUD al finalizar la atención.
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card-ss p-3 h-100">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-journal-text text-primary me-1"></i> Notas rápidas de turno</h6>
+                    <textarea class="form-control form-control-sm mb-2" rows="3" placeholder="Escribe un recordatorio personal para tu jornada..."></textarea>
+                    <div class="text-muted" style="font-size: 0.72rem;">Estas notas son solo de apoyo visual durante la sesión.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Columna Derecha: Búsqueda rápida y Accesos rápidos -->
+    <div class="col-lg-4">
+        {% if user.is_superuser or user.nombre_rol == "Recepcionista" or user.nombre_rol == "Odontologo" or user.nombre_rol == "Admin" %}
+        <div class="card-ss p-3 p-md-4 mb-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-search text-primary me-2"></i>Búsqueda rápida de paciente</h6>
+            <form action="{% url 'pacientes_list' %}" method="get" class="d-flex gap-2 mb-3">
+                <input type="text" name="rut" class="form-control" placeholder="Ingresa RUT del paciente...">
+                <button type="submit" class="btn btn-ss-primary px-3">Buscar</button>
+            </form>
+            <div class="p-2 rounded-3 bg-light small text-muted d-flex align-items-center gap-2">
+                <i class="bi bi-person-vcard fs-4 text-primary"></i>
+                <span>Busca un paciente por su RUT para acceder a su ficha clínica, historial o cálculo de subvención.</span>
+            </div>
+        </div>
+
+        <div class="card-ss p-3 mt-4 text-center">
+            <img src="{% static 'img/sonrisa_banner.jpeg' %}"
+                 alt="Sonrisalud — Salud bucal"
+                 class="img-fluid rounded-3 mb-2"
+                 style="max-height: 145px; object-fit: cover; width: 100%;">
+            <div class="fw-bold small" style="color: #0b7e77;">Tu trabajo transforma vidas</div>
+            <div class="text-muted" style="font-size: 0.75rem;">Gracias por ser parte de una salud bucal más inclusiva.</div>
+        </div>
+        
+        {% endif %}
+
+        <div class="card-ss p-3 p-md-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-lightning-charge text-primary me-2"></i>Acceso rápido</h6>
+            <div class="d-flex flex-column gap-2">
+                {% if user.is_superuser or user.nombre_rol == "Recepcionista" or user.nombre_rol == "Odontologo" or user.nombre_rol == "Admin" %}
+                <a href="{% url 'pacientes_list' %}" class="quick-link-tile">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="kpi-icon-circle bg-info-subtle text-info" style="width: 36px; height: 36px;">
+                            <i class="bi bi-file-earmark-medical-fill"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">Pacientes y Ficha Clínica</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Historial, alergias y diagnósticos</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+
+                <a href="{% url 'agenda' %}" class="quick-link-tile">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="kpi-icon-circle bg-primary-subtle text-primary" style="width: 36px; height: 36px;">
+                            <i class="bi bi-calendar-week"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">Agenda Médica</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Reservar, confirmar o cancelar horas</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+                {% endif %}
+
+                {% if user.is_superuser or user.nombre_rol == "Recepcionista" or user.nombre_rol == "Admin" %}
+                <a href="{% url 'calcular_subvencion' %}" class="quick-link-tile">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="kpi-icon-circle bg-success-subtle text-success" style="width: 36px; height: 36px;">
+                            <i class="bi bi-calculator"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">Subvención SERPSALUD</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Cálculo de arancel, subsidio y copago</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+
+                <a href="{% url 'facturacion' %}" class="quick-link-tile">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="kpi-icon-circle bg-teal-subtle text-primary" style="width: 36px; height: 36px;">
+                            <i class="bi bi-receipt-cutoff"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">Facturación y Boletas</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Cobros, estados de pago y boleta PDF</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+                {% endif %}
+
+                {% if user.is_superuser or user.nombre_rol == "Admin" or user.nombre_rol == "Auditor" %}
+                <a href="{% url 'reportes_subvencion' %}" class="quick-link-tile">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="kpi-icon-circle bg-warning-subtle text-warning" style="width: 36px; height: 36px;">
+                            <i class="bi bi-bar-chart-fill"></i>
+                        </div>
+                        <div>
+                            <div class="fw-semibold small">Reportes y Auditoría</div>
+                            <div class="text-muted" style="font-size: 0.75rem;">Exportación JSON / PDF y trazabilidad</div>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

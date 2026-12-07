@@ -1,0 +1,10 @@
+name: Local
+variables:
+  - name: base_url
+    value: http://127.0.0.1:8000
+  - name: username
+    value: ayleen sonrisalud
+  - name: csrf_token
+    value: Pza1sKH11uYgEQQLsfYMEEe2ZoqUeTWvAxjuAQRv7tQfCD7OIfhpiNblC658bvx5
+  - secret: true
+    name: password

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Bitácora de Auditoría — Sonrisalud{% endblock %}
+
+{% block content %}
+<h4 class="mb-3">Bitácora Inalterable de Auditoría</h4>
+
+<div class="card card-sonrisalud p-3">
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Fecha / Hora</th>
+                    <th>Usuario</th>
+                    <th>Acción</th>
+                    <th>Entidad</th>
+                    <th>ID Registro</th>
+                    <th>Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.fecha_hora|date:"d/m/Y H:i:s" }}</td>
+                    <td>{{ log.usuario.username|default:"Sistema/Anónimo" }}</td>
+                    <td><span class="badge bg-secondary">{{ log.accion }}</span></td>
+                    <td>{{ log.entidad_afectada }}</td>
+                    <td>{{ log.id_registro }}</td>
+                    <td>{{ log.detalle }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">No hay eventos registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{
+  "version": "2026.1",
+  "vigente_desde": "2026-01-01",
+  "vigente_hasta": "2026-12-31",
+  "moneda": "CLP",
+  "tramos": [
+    {
+      "codigo": "A",
+      "nombre": "Tramo A",
+      "clasificacion_paciente": "A",
+      "porcentaje_subsidio": 100,
+      "monto_minimo": 0,
+      "monto_maximo": null
+    },
+    {
+      "codigo": "B",
+      "nombre": "Tramo B",
+      "clasificacion_paciente": "B",
+      "porcentaje_subsidio": 40,
+      "monto_minimo": 0,
+      "monto_maximo": null
+    },
+    {
+      "codigo": "C",
+      "nombre": "Tramo C",
+      "clasificacion_paciente": "C",
+      "porcentaje_subsidio": 20,
+      "monto_minimo": 0,
+      "monto_maximo": null
+    },
+    {
+      "codigo": "D",
+      "nombre": "Tramo D",
+      "clasificacion_paciente": "D",
+      "porcentaje_subsidio": 0,
+      "monto_minimo": 0,
+      "monto_maximo": null
+    }
+  ]
+}

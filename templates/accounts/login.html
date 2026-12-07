@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Iniciar sesión — Sonrisalud{% endblock %}
+
+{% block auth_content %}
+<div class="login-bg-ss">
+    <div class="container py-3 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center gap-2">
+            <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14 8C9.5 8 6 11.8 6 16.5C6 22.5 9.2 26.8 11.2 33.5C12.3 37.2 13.5 41 16.2 41C18.8 41 19.5 36.5 21.5 33.2C22.4 31.7 23.2 31 24 31C24.8 31 25.6 31.7 26.5 33.2C28.5 36.5 29.2 41 31.8 41C34.5 41 35.7 37.2 36.8 33.5C38.8 26.8 42 22.5 42 16.5C42 11.8 38.5 8 34 8C30.4 8 27.6 10.2 24 10.2C20.4 10.2 17.6 8 14 8Z" stroke="#0e9f96" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M18 19C20.2 21.4 27.8 21.4 30 19" stroke="#1d70b8" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            <div>
+                <div class="fw-bold fs-4 text-teal" style="color: #0b7e77; line-height: 1.1;">Sonrisalud</div>
+                <small class="text-muted">Salud bucal, mejor vida</small>
+            </div>
+        </div>
+        <span class="text-muted small d-none d-md-inline">Cuidamos más que sonrisas</span>
+    </div>
+
+    <div class="container my-auto py-3">
+        <div class="row align-items-center justify-content-center g-4">
+            <div class="col-lg-5 d-flex justify-content-center">
+                <div class="login-card-ss p-4 p-md-5">
+                    <div class="text-center mb-4">
+                        <div class="text-muted small mb-1">Bienvenido/a</div>
+                        <h3 class="fw-bold mb-1" style="color: #16324f;">Sistema de Gestión Odontológica</h3>
+                        <p class="text-muted small mb-0">Ingresa a tu cuenta para continuar</p>
+                    </div>
+
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label for="{{ form.username.id_for_label }}" class="form-label small text-muted mb-1">Usuario</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-secondary">
+                                    <i class="bi bi-person-fill"></i>
+                                </span>
+                                {{ form.username }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.password.id_for_label }}" class="form-label small text-muted mb-1">Contraseña</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0 text-secondary">
+                                    <i class="bi bi-lock-fill"></i>
+                                </span>
+                                {{ form.password }}
+                                <button type="button" id="togglePasswordBtn" class="btn btn-light border border-start-0 text-secondary" title="Mostrar/ocultar contraseña">
+                                    <i class="bi bi-eye-fill" id="togglePasswordIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-ss-primary w-100 py-2 mt-2 d-flex align-items-center justify-content-center gap-2">
+                            <span>Ingresar</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </button>
+
+                        {% if error_generico %}
+                        <div class="alert alert-danger d-flex align-items-center gap-2 mt-3 py-2 px-3 small rounded-3" role="alert">
+                            <i class="bi bi-exclamation-circle-fill fs-5"></i>
+                            <div>{{ error_generico }}</div>
+                        </div>
+                        {% endif %}
+                    </form>
+
+                    <div class="text-center border-top mt-4 pt-3">
+                        <div class="fw-bold small" style="color: #0b7e77;">Sonrisalud</div>
+                        <div class="text-muted" style="font-size: 0.78rem;">Comprometidos con tu sonrisa</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6 d-none d-lg-block text-center">
+                <div class="p-3">
+                    <img src="{% static 'img/clinica_box.jpeg' %}"
+                         alt="Box dental Clínica Odontológica Sonrisalud"
+                         class="img-fluid rounded-4 shadow-sm mb-3"
+                         style="max-height: 360px; object-fit: cover; width: 100%;">
+                    <h3 class="fw-bold fst-italic mb-4" style="color: #1672b8;">
+                        “Sonrisas que transforman vidas”
+                    </h3>
+                    <div class="row g-3 text-start">
+                        <div class="col-md-4">
+                            <div class="bg-white bg-opacity-75 p-3 rounded-4 border d-flex align-items-center gap-2">
+                                <div class="kpi-icon-circle bg-primary-subtle text-primary" style="width: 38px; height: 38px;">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                                <div class="small fw-semibold lh-sm">Atención<br>más humana</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-white bg-opacity-75 p-3 rounded-4 border d-flex align-items-center gap-2">
+                                <div class="kpi-icon-circle bg-success-subtle text-success" style="width: 38px; height: 38px;">
+                                    <i class="bi bi-shield-check"></i>
+                                </div>
+                                <div class="small fw-semibold lh-sm">Procesos<br>más eficientes</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="bg-white bg-opacity-75 p-3 rounded-4 border d-flex align-items-center gap-2">
+                                <div class="kpi-icon-circle bg-info-subtle text-info" style="width: 38px; height: 38px;">
+                                    <i class="bi bi-heart-pulse-fill"></i>
+                                </div>
+                                <div class="small fw-semibold lh-sm">Comunidades<br>más saludables</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-white border-top py-2 px-4 d-flex justify-content-between align-items-center small text-muted">
+        <div><strong style="color: #0b7e77;">Sonrisalud</strong> | Sistema de Gestión Odontológica</div>
+        <div class="d-none d-sm-block">Salud bucal hoy, bienestar mañana</div>
+    </footer>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const pwdInput = document.getElementById("{{ form.password.id_for_label }}");
+    const toggleBtn = document.getElementById("togglePasswordBtn");
+    const toggleIcon = document.getElementById("togglePasswordIcon");
+    if (pwdInput && toggleBtn) {
+        toggleBtn.addEventListener("click", function () {
+            const isPwd = pwdInput.type === "password";
+            pwdInput.type = isPwd ? "text" : "password";
+            toggleIcon.className = isPwd ? "bi bi-eye-slash-fill" : "bi bi-eye-fill";
+        });
+    }
+});
+</script>
+{% endblock %}

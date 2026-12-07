@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Ficha Clínica — {{ paciente.nombre_completo }}{% endblock %}
+
+{% block content %}
+<div class="alert alert-warning border-warning mb-4">
+    <strong>Alerta de alergias:</strong> {{ ficha.alergias }}
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card card-sonrisalud p-3 mb-4">
+            <h5 class="mb-2">Datos del Paciente</h5>
+            <p class="mb-1"><strong>Nombre:</strong> {{ paciente.nombre_completo }}</p>
+            <p class="mb-1"><strong>RUT:</strong> {{ paciente.rut }}</p>
+            <p class="mb-1"><strong>Clasificación:</strong> Tramo {{ paciente.clasificacion_socioeconomica }}</p>
+            <p class="mb-0"><strong>Contacto:</strong> {{ paciente.contacto|default:"—" }}</p>
+        </div>
+
+        <div class="card card-sonrisalud p-3">
+            <h5 class="mb-3">Antecedentes y Alergias</h5>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion_form" value="guardar_ficha">
+                {{ ficha_form.as_p }}
+                <button type="submit" class="btn btn-sonrisalud">Guardar ficha</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card card-sonrisalud p-3 mb-4">
+            <h5 class="mb-3">Registrar Atención Clínica y Presupuesto</h5>
+            {% if citas_confirmadas %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="accion_form" value="registrar_atencion">
+                <div class="mb-3">
+                    <label class="form-label">Cita asociada</label>
+                    <select name="cita_id" class="form-select" required>
+                        {% for c in citas_confirmadas %}
+                        <option value="{{ c.id_cita }}">{{ c.fecha_hora|date:"d/m/Y H:i" }} — {{ c.estado }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {{ atencion_form.as_p }}
+                <button type="submit" class="btn btn-sonrisalud">Registrar atención</button>
+            </form>
+            {% else %}
+            <p class="text-muted mb-0">No hay citas reservadas o confirmadas pendientes de atención para este paciente.</p>
+            {% endif %}
+        </div>
+
+        <div class="card card-sonrisalud p-3">
+            <h5 class="mb-3">Historial de Atenciones</h5>
+            {% for at in atenciones %}
+            <div class="border rounded p-3 mb-3">
+                <div class="d-flex justify-content-between">
+                    <strong>Atención #{{ at.id_atencion }} ({{ at.fecha|date:"d/m/Y" }})</strong>
+                    <span class="fw-bold text-primary">Presupuesto: ${{ at.presupuesto_total|floatformat:0 }}</span>
+                </div>
+                <p class="mb-1 mt-2"><strong>Diagnóstico:</strong> {{ at.diagnostico }}</p>
+                <p class="mb-1"><strong>Plan de tratamiento:</strong> {{ at.plan_tratamiento }}</p>
+                {% if at.observaciones %}
+                <p class="mb-0 text-muted small"><strong>Observaciones:</strong> {{ at.observaciones }}</p>
+                {% endif %}
+            </div>
+            {% empty %}
+            <p class="text-muted mb-0">Aún no hay atenciones registradas.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+# Entorno virtual y Python
+cat << 'EOF' > .gitignore
+env/
+venv/
+__pycache__/
+*.py[cod]
+.env
+*.sqlite3
+.vscode/
+.DS_Store
+Thumbs.db
+EOF

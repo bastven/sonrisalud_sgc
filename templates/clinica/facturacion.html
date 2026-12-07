@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+{% block title %}Facturación y Boletas — Sonrisalud{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Facturación y Emisión de Boletas</h3>
+        <p class="text-muted mb-0">Asignación de tratamientos, ajuste de montos, aplicación de subvención y descarga de boleta PDF.</p>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Formulario de ingreso de tratamiento y cobro -->
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <h5 class="fw-bold mb-0"><i class="bi bi-cash-coin text-success me-2"></i>Registrar Tratamiento y Boleta</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Cita / Paciente</label>
+                        <select name="cita_id" class="form-select" required>
+                            <option value="">Selecciona una cita...</option>
+                            {% for c in citas %}
+                                <option value="{{ c.id_cita }}">
+                                    #{{ c.id_cita }} — {{ c.paciente.nombre_completo }} ({{ c.paciente.rut }} | Tramo {{ c.paciente.clasificacion_socioeconomica }}) — {{ c.fecha_hora|date:"d/m H:i" }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Tratamiento / Procedimiento</label>
+                        <select name="procedimiento_id" id="selectProcedimiento" class="form-select" required>
+                            <option value="" data-arancel="">Selecciona un tratamiento...</option>
+                            {% for p in procedimientos %}
+                                <option value="{{ p.id_procedimiento }}" data-arancel="{{ p.arancel_base|floatformat:0 }}">
+                                    {{ p.nombre }} (Base: ${{ p.arancel_base|floatformat:0 }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-4">
+                            <label class="form-label fw-semibold">Cantidad</label>
+                            <input type="number" name="cantidad" class="form-control" value="1" min="1" required>
+                        </div>
+                        <div class="col-8">
+                            <label class="form-label fw-semibold">Monto Unitario ($ CLP)</label>
+                            <input type="number" name="monto_unitario" id="inputMontoUnitario" class="form-control" step="1" min="0" placeholder="Editable por recepción" required>
+                            <div class="form-text">Se autocompleta con el arancel base, pero puedes modificarlo.</div>
+                        </div>
+                    </div>
+
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Estado de Pago</label>
+                            <select name="estado_pago" class="form-select" required>
+                                {% for val, label in estados_pago %}
+                                    <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label fw-semibold">Medio de Pago</label>
+                            <select name="medio_pago" class="form-select" required>
+                                {% for val, label in medios_pago %}
+                                    <option value="{{ val }}">{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Observaciones de Caja (opcional)</label>
+                        <input type="text" name="observaciones_caja" class="form-control" placeholder="Ej: Abono inicial, descuento aprobado, etc.">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3">
+                        <i class="bi bi-receipt me-1"></i> Calcular Subvención y Generar Boleta
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registro histórico de boletas -->
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="bi bi-journal-check text-primary me-2"></i>Registro de Boletas Emitidas</h5>
+                <span class="badge bg-light text-dark border">{{ boletas|length }} boletas</span>
+            </div>
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Folio</th>
+                                <th>Paciente</th>
+                                <th>Total Copago</th>
+                                <th>Estado / Medio</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in boletas %}
+                            <tr>
+                                <td class="fw-bold text-primary">{{ b.folio }}<br><small class="text-muted fw-normal">{{ b.fecha_emision|date:"d/m/Y H:i" }}</small></td>
+                                <td>
+                                    <div class="fw-semibold">{{ b.cita.paciente.nombre_completo }}</div>
+                                    <small class="text-muted">{{ b.cita.paciente.rut }} · Tramo {{ b.cita.paciente.clasificacion_socioeconomica }} ({{ b.porcentaje_subsidio|floatformat:0 }}% sub.)</small>
+                                </td>
+                                <td>
+                                    <div class="fw-bold">${{ b.monto_total_pagar|floatformat:0 }}</div>
+                                    <small class="text-muted">Bruto: ${{ b.monto_bruto|floatformat:0 }}</small>
+                                </td>
+                                <td>
+                                    {% if b.estado_pago == "Pagado" %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">Pagado</span>
+                                    {% else %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Paga después</span>
+                                    {% endif %}
+                                    <div class="small text-muted mt-1">{{ b.medio_pago }}</div>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <a href="{% url 'descargar_boleta_pdf' b.id_boleta %}" class="btn btn-sm btn-outline-danger" title="Descargar Boleta PDF">
+                                            <i class="bi bi-file-earmark-pdf-fill"></i> PDF
+                                        </a>
+                                        {% if b.estado_pago != "Pagado" %}
+                                        <form method="post" action="{% url 'marcar_boleta_pagada' b.id_boleta %}" class="d-inline-flex align-items-center gap-1">
+                                            {% csrf_token %}
+                                            <select name="medio_pago" class="form-select form-select-sm" style="width: 105px;">
+                                                {% for val, label in medios_pago %}
+                                                    <option value="{{ val }}" {% if b.medio_pago == val %}selected{% endif %}>{{ label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                            <button type="submit" class="btn btn-sm btn-success" title="Confirmar pago al salir">
+                                                <i class="bi bi-check2-circle"></i> Cobrar
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">Aún no hay boletas registradas.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const selectProc = document.getElementById("selectProcedimiento");
+    const inputMonto = document.getElementById("inputMontoUnitario");
+    if (selectProc && inputMonto) {
+        selectProc.addEventListener("change", function () {
+            const option = selectProc.options[selectProc.selectedIndex];
+            const arancel = option ? option.getAttribute("data-arancel") : "";
+            if (arancel !== null) {
+                inputMonto.value = arancel;
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

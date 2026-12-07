@@ -1,0 +1,28 @@
+info:
+  name: 02 - Login Usuario
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{base_url}}/accounts/login/"
+  headers:
+    - name: Referer
+      value: "{{base_url}}/accounts/login/"
+  body:
+    type: form-urlencoded
+    data:
+      - name: username
+        value: "{{username}}"
+      - name: password
+        value: "{{password}}"
+      - name: csrfmiddlewaretoken
+        value: "{{csrf_token}}"
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

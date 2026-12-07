@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Usuarios y Roles — Sonrisalud{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card card-sonrisalud p-3">
+            <h5 class="mb-3">Usuarios del Sistema</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Nombre</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                        <tr>
+                            <td>{{ u.username }}</td>
+                            <td>{{ u.nombre_completo }}</td>
+                            <td>{{ u.nombre_rol|default:"—" }}</td>
+                            <td>
+                                {% if u.activo %}
+                                <span class="badge bg-success">Activo</span>
+                                {% else %}
+                                <span class="badge bg-danger">Inactivo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u.id_usuario != user.id_usuario %}
+                                <div class="d-flex gap-1">
+                                    <form method="post" action="{% url 'toggle_estado_usuario' u.id_usuario %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">
+                                            {% if u.activo %}Desactivar{% else %}Activar{% endif %}
+                                        </button>
+                                    </form>
+                                    <form method="post" action="{% url 'eliminar_usuario' u.id_usuario %}" class="d-inline"
+                                          onsubmit="return confirm('¿Eliminar la cuenta de {{ u.username }}? No podrá volver a ingresar al sistema.');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">
+                                            Eliminar
+                                        </button>
+                                    </form>
+                                </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card card-sonrisalud p-3">
+            <h5 class="mb-3">Crear usuario</h5>
+            <form method="post" novalidate>
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button type="submit" class="btn btn-sonrisalud w-100">Crear usuario</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
