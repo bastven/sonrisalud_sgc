@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Editar usuario — Sonrisalud{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card panel-admin-ss p-4">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-4 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    {% if usuario_obj.imagen_perfil %}
+                    <img src="{{ usuario_obj.imagen_perfil.url }}"
+                         alt="{{ usuario_obj.nombre_completo|default:usuario_obj.username }}"
+                         class="rounded-circle border border-2"
+                         style="width: 52px; height: 52px; object-fit: cover;">
+                    {% else %}
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle text-white fw-bold"
+                          style="width: 52px; height: 52px; background: linear-gradient(135deg, #0e9f96, #1d70b8);">
+                        {{ usuario_obj.username|slice:":2"|upper }}
+                    </span>
+                    {% endif %}
+                    <div>
+                        <h4 class="mb-0 fw-bold">Editar datos de usuario</h4>
+                        <small class="text-muted">
+                            {{ usuario_obj.nombre_completo|default:usuario_obj.username }} · RUT {{ usuario_obj.rut|default:"Sin RUT" }}
+                        </small>
+                    </div>
+                </div>
+                <span class="badge rounded-pill bg-info-subtle text-info-emphasis px-3 py-2 fw-semibold">
+                    {{ usuario_obj.nombre_rol|default:"Sin rol" }}
+                </span>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 small">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                    {% if field.name == "activo" %}
+                    <div class="switch-activo-box mb-3 d-flex align-items-center justify-content-between">
+                        <div>
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold small mb-0">
+                                {{ field.label }}
+                            </label>
+                            <div class="text-muted" style="font-size: 0.75rem;">Cuenta habilitada para iniciar sesión</div>
+                        </div>
+                        <div class="form-check form-switch m-0">
+                            {{ field }}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-semibold small mb-1">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in field.errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+
+                <div class="d-flex justify-content-end gap-2 pt-3 border-top mt-3">
+                    <a href="{% url 'gestionar_usuarios' %}" class="btn btn-outline-secondary px-4 rounded-3">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-sonrisalud px-4 fw-semibold">
+                        <i class="bi bi-floppy me-1"></i>Guardar cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

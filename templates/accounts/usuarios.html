@@ -11,19 +11,27 @@
                 <table class="table table-hover align-middle">
                     <thead class="table-light">
                         <tr>
+                            <th>RUT</th>
                             <th>Usuario</th>
                             <th>Nombre</th>
                             <th>Rol</th>
                             <th>Estado</th>
-                            <th>Acción</th>
+                            <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for u in usuarios %}
                         <tr>
-                            <td>{{ u.username }}</td>
-                            <td>{{ u.nombre_completo }}</td>
-                            <td>{{ u.nombre_rol|default:"—" }}</td>
+                            <td>{{ u.rut|default:"—" }}</td>
+                            <td><span class="fw-semibold">{{ u.username }}</span></td>
+                            <td>{{ u.nombre_completo|default:"—" }}</td>
+                            <td>
+                                {% if u.nombre_rol %}
+                                <span class="badge bg-info text-dark">{{ u.get_rol_display|default:u.nombre_rol }}</span>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
                             <td>
                                 {% if u.activo %}
                                 <span class="badge bg-success">Activo</span>
@@ -32,8 +40,11 @@
                                 {% endif %}
                             </td>
                             <td>
-                                {% if u.id_usuario != user.id_usuario %}
-                                <div class="d-flex gap-1">
+                                <div class="d-flex flex-wrap gap-1">
+                                    <a href="{% url 'editar_usuario' u.id_usuario %}" class="btn btn-sm btn-outline-warning">
+                                        Editar
+                                    </a>
+                                    {% if u.id_usuario != user.id_usuario %}
                                     <form method="post" action="{% url 'toggle_estado_usuario' u.id_usuario %}" class="d-inline">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-sm btn-outline-secondary">
@@ -47,9 +58,13 @@
                                             Eliminar
                                         </button>
                                     </form>
+                                    {% endif %}
                                 </div>
-                                {% endif %}
                             </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">No hay usuarios registrados.</td>
                         </tr>
                         {% endfor %}
                     </tbody>
@@ -59,12 +74,66 @@
     </div>
 
     <div class="col-lg-4">
-        <div class="card card-sonrisalud p-3">
-            <h5 class="mb-3">Crear usuario</h5>
-            <form method="post" novalidate>
+        <div class="card panel-admin-ss p-4">
+            <div class="d-flex align-items-center justify-content-between pb-3 mb-3 border-bottom">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="d-inline-flex align-items-center justify-content-center rounded-3 text-white"
+                          style="width: 38px; height: 38px; background: linear-gradient(135deg, #0e9f96, #1d70b8);">
+                        <i class="bi bi-person-plus-fill fs-5"></i>
+                    </span>
+                    <div>
+                        <h5 class="mb-0 fw-bold">Crear usuario</h5>
+                        <small class="text-muted">Asigna rol, RUT y foto de perfil</small>
+                    </div>
+                </div>
+                <span class="badge rounded-pill bg-success-subtle text-success-emphasis px-3 py-2">Nuevo</span>
+            </div>
+
+            <form method="post" enctype="multipart/form-data" novalidate class="form-registro-paciente">
                 {% csrf_token %}
-                {{ form.as_p }}
-                <button type="submit" class="btn btn-sonrisalud w-100">Crear usuario</button>
+
+                {% if form.non_field_errors %}
+                <div class="alert alert-danger py-2 small">
+                    {{ form.non_field_errors }}
+                </div>
+                {% endif %}
+
+                {% for field in form %}
+                    {% if field.name == "activo" %}
+                    <div class="switch-activo-box mb-3 d-flex align-items-center justify-content-between">
+                        <div>
+                            <label for="{{ field.id_for_label }}" class="form-label fw-semibold small mb-0">
+                                {{ field.label }}
+                            </label>
+                            <div class="text-muted" style="font-size: 0.75rem;">Permite el acceso inmediato al sistema</div>
+                        </div>
+                        <div class="form-check form-switch m-0">
+                            {{ field }}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="mb-3">
+                        <label for="{{ field.id_for_label }}" class="form-label fw-semibold small mb-1">
+                            {{ field.label }}
+                        </label>
+                        {{ field }}
+                        {% if field.help_text %}
+                        <div class="form-text small">{{ field.help_text }}</div>
+                        {% endif %}
+                        {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {% for error in field.errors %}
+                            <div>{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+
+                <button type="submit" class="btn btn-sonrisalud w-100 py-2 fw-semibold shadow-sm mt-2">
+                    <i class="bi bi-check-circle me-1"></i>Crear usuario
+                </button>
             </form>
         </div>
     </div>

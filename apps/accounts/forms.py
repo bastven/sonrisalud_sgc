@@ -33,12 +33,14 @@ class UsuarioCrearForm(forms.ModelForm):
 
     class Meta:
         model = Usuario
-        fields = ["username", "nombre_completo", "email", "rol", "activo"]
+        fields = ["rut", "username", "nombre_completo", "email", "rol", "activo"]
         widgets = {
+            "rut": forms.TextInput(attrs={"class": "form-control", "placeholder": "12.345.678-9"}),
             "username": forms.TextInput(attrs={"class": "form-control"}),
             "nombre_completo": forms.TextInput(attrs={"class": "form-control"}),
             "email": forms.EmailInput(attrs={"class": "form-control"}),
             "rol": forms.Select(attrs={"class": "form-select"}),
+            "imagen_perfil": forms.FileInput(attrs={"class": "form-control", "accept": "image/*"}),
             "activo": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
 
@@ -60,3 +62,25 @@ class UsuarioCrearForm(forms.ModelForm):
         if commit:
             usuario.save()
         return usuario
+
+class UsuarioEditarForm(forms.ModelForm):
+    class Meta:
+        model = Usuario
+        fields = ["rut", "username", "nombre_completo", "email", "rol", "imagen_perfil", "activo"]
+        widgets = {
+            "rut": forms.TextInput(attrs={"class": "form-control", "placeholder": "12.345.678-9"}),
+            "username": forms.TextInput(attrs={"class": "form-control"}),
+            "nombre_completo": forms.TextInput(attrs={"class": "form-control"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
+            "rol": forms.Select(attrs={"class": "form-select"}),
+            "imagen_perfil": forms.FileInput(attrs={"class": "form-control", "accept": "image/*"}),
+            "activo": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["rol"].queryset = Rol.objects.all().order_by("nombre")
+        self.fields["rol"].empty_label = "Selecciona un rol..."
+        self.fields["rol"].required = True
+
+

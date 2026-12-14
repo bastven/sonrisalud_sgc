@@ -6,12 +6,13 @@ from .models import Atencion, FichaClinica, Paciente, Procedimiento
 class PacienteForm(forms.ModelForm):
     class Meta:
         model = Paciente
-        fields = ["rut", "nombres", "apellidos", "contacto", "clasificacion_socioeconomica"]
+        fields = ["rut", "nombres", "apellidos", "contacto", "email", "clasificacion_socioeconomica"]
         widgets = {
             "rut": forms.TextInput(attrs={"class": "form-control", "placeholder": "12.345.678-9"}),
             "nombres": forms.TextInput(attrs={"class": "form-control"}),
             "apellidos": forms.TextInput(attrs={"class": "form-control"}),
             "contacto": forms.TextInput(attrs={"class": "form-control", "placeholder": "+56 9 ..."}),
+            "email": forms.EmailInput(attrs={"class": "form-control", "placeholder": "paciente@correo.cl"}),
             "clasificacion_socioeconomica": forms.Select(attrs={"class": "form-select"}),
         }
 

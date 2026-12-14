@@ -24,6 +24,7 @@ class Paciente(models.Model):
     nombres = models.CharField(max_length=120)
     apellidos = models.CharField(max_length=120)
     contacto = models.CharField(max_length=120, blank=True, default="")
+    email = models.EmailField(max_length=150, blank=True, default="")
     clasificacion_socioeconomica = models.CharField(
         max_length=20,
         choices=CLASIFICACION_CHOICES,
@@ -31,6 +32,7 @@ class Paciente(models.Model):
     )
     activo = models.BooleanField(default=True)
     fecha_registro = models.DateTimeField(auto_now_add=True)
+    
 
     class Meta:
         db_table = "paciente"

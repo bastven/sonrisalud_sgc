@@ -3,7 +3,7 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from apps.auditoria.services import registrar_evento_auditoria
-from .forms import LoginForm, UsuarioCrearForm
+from .forms import LoginForm, UsuarioCrearForm, UsuarioCrearForm, UsuarioEditarForm
 from .models import Rol, Usuario
 from .permissions import rol_requerido
 
@@ -84,27 +84,39 @@ def logout_view(request):
     logout(request)
     return redirect("login")
 
-
 @rol_requerido(Rol.ADMIN)
-def gestionar_usuarios_view(request):
-    usuarios = Usuario.objects.select_related("rol").order_by("id_usuario")
-    form = UsuarioCrearForm(request.POST or None)
+def editar_usuario_view(request, id_usuario):
+    usuario_obj = get_object_or_404(Usuario, id_usuario=id_usuario, eliminado=False)
 
-    if request.method == "POST" and form.is_valid():
-        nuevo_usuario = form.save()
-        registrar_evento_auditoria(
-            usuario=request.user,
-            accion="CREAR_USUARIO",
-            entidad_afectada="Usuario",
-            id_registro=str(nuevo_usuario.id_usuario),
-            detalle=f"Usuario '{nuevo_usuario.username}' creado con rol '{nuevo_usuario.nombre_rol}'",
-            request=request,
-        )
-        messages.success(request, "Usuario registrado correctamente.")
-        return redirect("gestionar_usuarios")
+    if request.method == "POST":
+        form = UsuarioEditarForm(request.POST, request.FILES, instance=usuario_obj)
+        if form.is_valid():
+            usuario_editado = form.save()
+            registrar_evento_auditoria(
+                usuario=request.user,
+                accion="EDITAR_USUARIO",
+                entidad_afectada="Usuario",
+                id_registro=str(usuario_editado.id_usuario),
+                detalle=(
+                    f"Datos actualizados para '{usuario_editado.username}' "
+                    f"(Nombre: {usuario_editado.nombre_completo or '—'}, "
+                    f"RUT: {usuario_editado.rut or '—'}, Rol: {usuario_editado.nombre_rol or 'Sin rol'})"
+                ),
+                request=request,
+            )
+            messages.success(
+                request,
+                f"Datos de {usuario_editado.nombre_completo or usuario_editado.username} actualizados correctamente.",
+            )
+            return redirect("gestionar_usuarios")
+    else:
+        form = UsuarioEditarForm(instance=usuario_obj)
 
-    return render(request, "accounts/usuarios.html", {"usuarios": usuarios, "form": form})
-
+    return render(
+        request,
+        "accounts/editar_usuario.html",
+        {"form": form, "usuario_obj": usuario_obj},
+    )
 
 @rol_requerido(Rol.ADMIN)
 def toggle_estado_usuario_view(request, id_usuario):
@@ -144,7 +156,7 @@ def _asegurar_roles_base():
 def gestionar_usuarios_view(request):
     _asegurar_roles_base()
     usuarios = Usuario.objects.select_related("rol").order_by("id_usuario")
-    form = UsuarioCrearForm(request.POST or None)
+    form = UsuarioCrearForm(request.POST or None, request.FILES or None)
 
     if request.method == "POST" and form.is_valid():
         nuevo_usuario = form.save()
@@ -153,7 +165,10 @@ def gestionar_usuarios_view(request):
             accion="CREAR_USUARIO",
             entidad_afectada="Usuario",
             id_registro=str(nuevo_usuario.id_usuario),
-            detalle=f"Usuario '{nuevo_usuario.username}' creado con rol '{nuevo_usuario.nombre_rol}'",
+            detalle=(
+                f"Usuario '{nuevo_usuario.username}' creado con rol '{nuevo_usuario.nombre_rol}'"
+                f"(RUT: {nuevo_usuario.rut or '-'})"
+            ),
             request=request,
         )
         messages.success(request, "Usuario registrado correctamente.")

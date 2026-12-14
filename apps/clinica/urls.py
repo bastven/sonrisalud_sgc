@@ -6,6 +6,7 @@ urlpatterns = [
     path("pacientes/<int:id_paciente>/ficha/", views.ficha_clinica_view, name="ficha_clinica"),
     path("agenda/", views.agenda_view, name="agenda"),
     path("agenda/<int:id_cita>/estado/", views.cambiar_estado_cita_view, name="cambiar_estado_cita"),
+    path("pacientes/<int:id_paciente>/editar/", views.editar_paciente_view, name="editar_paciente"),
     # Endpoints DRF
     path("api/pacientes/", views.PacienteListCreateAPIView.as_view(), name="api_pacientes"),
     path("api/citas/", views.CitaListCreateAPIView.as_view(), name="api_citas"),

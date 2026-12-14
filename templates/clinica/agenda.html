@@ -496,7 +496,7 @@
     </div>
 </div>
 
-<!-- 3 Tarjetas inferiores de acceso rápido (idénticas al prototipo) -->
+<!-- 3 Tarjetas inferiores de acceso rápido -->
 <div class="row g-3">
     <div class="col-md-4">
         <a href="{% url 'pacientes_list' %}" class="quick-link-tile p-3 bg-white shadow-sm">
@@ -529,6 +529,20 @@
     </div>
 
     <div class="col-md-4">
+        {% if user.nombre_rol == "Odontologo" %}
+        <a href="{% url 'agenda' %}?fecha={{ hoy|date:'Y-m-d' }}" class="quick-link-tile p-3 bg-white shadow-sm">
+            <div class="d-flex align-items-center gap-3">
+                <div class="kpi-icon-circle bg-success-subtle text-success">
+                    <i class="bi bi-calendar-week-fill"></i>
+                </div>
+                <div>
+                    <div class="fw-bold small">Semana actual</div>
+                    <div class="text-muted" style="font-size: 0.78rem;">Vuelve rápidamente a tu programación semanal de hoy.</div>
+                </div>
+            </div>
+            <i class="bi bi-chevron-right text-muted"></i>
+        </a>
+        {% else %}
         <a href="{% url 'calcular_subvencion' %}" class="quick-link-tile p-3 bg-white shadow-sm">
             <div class="d-flex align-items-center gap-3">
                 <div class="kpi-icon-circle bg-success-subtle text-success">
@@ -541,8 +555,10 @@
             </div>
             <i class="bi bi-chevron-right text-muted"></i>
         </a>
+        {% endif %}
     </div>
 </div>
+
 
 <!-- modal para reprogramar cita -->
 {% for cita in citas %}
@@ -690,6 +706,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     <div><strong>RUT:</strong> ${p.rut}</div>
                     <div><strong>Tramo socioeconómico:</strong> Tramo ${p.clasificacion}</div>
                     <div><strong>Contacto:</strong> ${p.contacto}</div>
+                    <div><strong>Correo:</strong> ${p.email}</div>
                     <div><strong>Alergias:</strong> ${p.alergias}</div>
                     `,
                     "success"

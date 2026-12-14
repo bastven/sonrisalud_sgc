@@ -97,6 +97,7 @@ def buscar_paciente_rut_json(request):
                 "rut": paciente.rut,
                 "clasificacion": paciente.clasificacion_socioeconomica,
                 "contacto": paciente.contacto or "Sin contacto registrado",
+                "email": paciente.email or "Sin correo registrado",
                 "alergias": ficha.alergias if ficha and ficha.alergias else "Sin alergias registradas",
             },
         }
@@ -406,6 +407,40 @@ def reprogramar_cita_view(request, id_cita):
             msg = " ".join(exc.messages) if isinstance(exc, ValidationError) else "Duración inválida."
             messages.error(request, msg)
     return redirect("agenda")
+
+@rol_requerido(Rol.RECEPCIONISTA, Rol.ADMIN)
+def editar_paciente_view(request, id_paciente):
+    paciente = get_object_or_404(Paciente, id_paciente=id_paciente)
+
+    if request.method == "POST":
+        form = PacienteForm(request.POST, instance=paciente)
+        if form.is_valid():
+            paciente_editado = form.save()
+            registrar_evento_auditoria(
+                usuario=request.user,
+                accion="EDITAR_PACIENTE",
+                entidad_afectada="Paciente",
+                id_registro=str(paciente_editado.id_paciente),
+                detalle=(
+                    f"Datos actualizados para {paciente_editado.nombre_completo} "
+                    f"({paciente_editado.rut}) — Tramo {paciente_editado.clasificacion_socioeconomica}"
+                ),
+                request=request,
+            )
+            messages.success(
+                request,
+                f"Datos de {paciente_editado.nombre_completo} actualizados correctamente.",
+            )
+            return redirect("pacientes_list")
+    else:
+        form = PacienteForm(instance=paciente)
+
+    return render(
+        request,
+        "clinica/editar_paciente.html",
+        {"form": form, "paciente": paciente},
+    )
+
 
 
 # --- Endpoints API REST (Django REST Framework) ---

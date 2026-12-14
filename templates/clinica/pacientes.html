@@ -25,6 +25,7 @@
                             <th>Nombre</th>
                             <th>Tramo</th>
                             <th>Contacto</th>
+                            <th>Correo</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -35,13 +36,17 @@
                             <td>{{ p.apellidos }} {{ p.nombres }}</td>
                             <td><span class="badge bg-info text-dark">Tramo {{ p.clasificacion_socioeconomica }}</span></td>
                             <td>{{ p.contacto }}</td>
+                            <td>{{ p.email|default:"—" }}</td>
                             <td>
-                                {% if user.nombre_rol == "Odontologo" or user.nombre_rol == "Admin" or user.is_superuser %}
-                                <a href="{% url 'ficha_clinica' p.id_paciente %}" class="btn btn-sm btn-outline-primary">Ficha clínica</a>
-                                {% endif %}
-                                {% if user.nombre_rol == "Recepcionista" or user.nombre_rol == "Admin" or user.is_superuser %}
-                                <a href="{% url 'calcular_subvencion' %}?rut={{ p.rut }}" class="btn btn-sm btn-outline-success">Subvención</a>
-                                {% endif %}
+                                <div class="d-flex flex-wrap gap-1">
+                                    {% if user.nombre_rol == "Odontologo" or user.nombre_rol == "Admin" or user.is_superuser %}
+                                    <a href="{% url 'ficha_clinica' p.id_paciente %}" class="btn btn-sm btn-outline-primary">Ficha clínica</a>
+                                    {% endif %}
+                                    {% if user.nombre_rol == "Recepcionista" or user.nombre_rol == "Admin" or user.is_superuser %}
+                                    <a href="{% url 'editar_paciente' p.id_paciente %}" class="btn btn-sm btn-outline-warning">Editar</a>
+                                    <a href="{% url 'calcular_subvencion' %}?rut={{ p.rut }}" class="btn btn-sm btn-outline-success">Subvención</a>
+                                    {% endif %}
+                                </div>
                             </td>
                         </tr>
                         {% empty %}

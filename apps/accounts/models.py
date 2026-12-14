@@ -2,6 +2,8 @@ from datetime import timedelta
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from apps.clinica.validators import formatear_rut, validar_rut_chileno
+
 
 
 class Rol(models.Model):
@@ -62,9 +64,20 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
         null=True,
         blank=True,
     )
+    rut = models.CharField(
+        max_length=12,
+        blank=True,
+        default="",
+        validators=[validar_rut_chileno],
+    )
     username = models.CharField(max_length=150, unique=True)
     nombre_completo = models.CharField(max_length=150, blank=True, default="")
     email = models.EmailField(blank=True, default="")
+    imagen_perfil = models.ImageField(
+        upload_to="perfiles/",
+        blank=True,
+        null=True,
+    )
     activo = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)
 
@@ -111,6 +124,11 @@ class Usuario(AbstractBaseUser, PermissionsMixin):
             self.intentos_fallidos = 0
             self.bloqueado_hasta = None
             self.save(update_fields=["intentos_fallidos", "bloqueado_hasta"])
+
+    def save(self, *args, **kwargs):
+        if self.rut:
+            self.rut = formatear_rut(self.rut)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         etiqueta = self.nombre_completo or self.username
