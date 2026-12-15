@@ -6,6 +6,29 @@ from django.db import models
 from .validators import formatear_rut, validar_rut_chileno
 
 
+class Tratamiento(models.Model):
+    codigo = models.CharField("Código", max_length=20, unique=True, blank=True)
+    nombre_general = models.CharField("Nombre general", max_length=120)
+    detalle = models.TextField("En qué consiste")
+    precio = models.PositiveIntegerField(
+        "Precio ($)",
+        validators=[MinValueValidator(0)],
+        help_text="Valor base en pesos chilenos (CLP).",
+    )
+    activo = models.BooleanField("Activo", default=True)
+    eliminado = models.BooleanField("Eliminado", default=False)
+    creado_en = models.DateTimeField(auto_now_add=True)
+    actualizado_en = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["nombre_general"]
+        verbose_name = "Tratamiento"
+        verbose_name_plural = "Tratamientos"
+
+    def __str__(self):
+        return f"{self.nombre_general} (${self.precio:,})".replace(",", ".")
+
+
 class Paciente(models.Model):
     CLASIFICACION_CHOICES = [
         ("A", "Tramo A"),

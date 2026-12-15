@@ -15,8 +15,8 @@ from apps.accounts.permissions import (
     rol_requerido,
 )
 from apps.auditoria.services import registrar_evento_auditoria
-from .forms import AtencionClinicaForm, CitaReservaForm, FichaClinicaForm, PacienteForm
-from .models import Atencion, Cita, DetalleAtencion, FichaClinica, Paciente, Procedimiento
+from .forms import AtencionClinicaForm, CitaReservaForm, FichaClinicaForm, PacienteForm, TratamientoForm
+from .models import Atencion, Cita, DetalleAtencion, FichaClinica, Paciente, Procedimiento, Tratamiento
 from .serializers import AtencionSerializer, CitaSerializer, FichaClinicaSerializer, PacienteSerializer
 from .services import cambiar_estado_cita, crear_cita_sin_traslape, reprogramar_cita
 from .validators import formatear_rut, validar_rut_chileno
@@ -497,6 +497,8 @@ class FichaClinicaDetailAPIView(generics.RetrieveUpdateAPIView):
     serializer_class = FichaClinicaSerializer
     permission_classes = [IsAuthenticated, EsOdontologo]
 
+
+
 @rol_requerido(Rol.RECEPCIONISTA, Rol.ADMIN)
 def facturacion_view(request):
     citas_disponibles = (
@@ -505,7 +507,10 @@ def facturacion_view(request):
         .select_related("paciente", "odontologo")
         .order_by("-fecha_hora")
     )
-    procedimientos = Procedimiento.objects.filter(activo=True).order_by("nombre")
+    tratamientos = Tratamiento.objects.filter(
+        activo=True,
+        eliminado=False,
+    ).order_by("nombre_general")
     boletas = (
         BoletaClinica.objects.select_related("cita__paciente", "cita__odontologo", "emitida_por")
         .prefetch_related("atencion__detalles__procedimiento")
@@ -514,7 +519,7 @@ def facturacion_view(request):
 
     if request.method == "POST":
         cita_id = request.POST.get("cita_id")
-        procedimiento_id = request.POST.get("procedimiento_id")
+        tratamiento_id = request.POST.get("tratamiento_id")
         cantidad = int(request.POST.get("cantidad") or 1)
         monto_unitario_raw = request.POST.get("monto_unitario", "").strip()
         estado_pago = request.POST.get("estado_pago", BoletaClinica.PAGADO)
@@ -522,18 +527,33 @@ def facturacion_view(request):
         observaciones_caja = request.POST.get("observaciones_caja", "").strip()
 
         cita = get_object_or_404(Cita, id_cita=cita_id)
-        procedimiento = get_object_or_404(Procedimiento, id_procedimiento=procedimiento_id)
+        tratamiento = get_object_or_404(Tratamiento, pk=tratamiento_id, eliminado=False)
 
         try:
             monto_unitario = (
                 Decimal(monto_unitario_raw)
                 if monto_unitario_raw != ""
-                else procedimiento.arancel_base
+                else Decimal(tratamiento.precio)
             )
             if monto_unitario < 0 or cantidad < 1:
                 raise ValidationError("El monto y la cantidad deben ser valores positivos.")
 
             with transaction.atomic():
+                procedimiento_obj = Procedimiento.objects.filter(
+                    nombre=tratamiento.nombre_general
+                ).first()
+
+                if not procedimiento_obj:
+                    codigo_limpio = (tratamiento.codigo or "")[:20].strip()
+                    if codigo_limpio and Procedimiento.objects.filter(codigo=codigo_limpio).exists():
+                        codigo_limpio = ""
+                    procedimiento_obj = Procedimiento.objects.create(
+                        codigo=codigo_limpio,
+                        nombre=tratamiento.nombre_general,
+                        arancel_base=Decimal(tratamiento.precio),
+                        activo=tratamiento.activo,
+                    )
+
                 ficha, _ = FichaClinica.objects.get_or_create(paciente=cita.paciente)
                 atencion, _ = Atencion.objects.get_or_create(
                     cita=cita,
@@ -541,14 +561,14 @@ def facturacion_view(request):
                         "ficha": ficha,
                         "odontologo": cita.odontologo,
                         "diagnostico": "Evaluación / Tratamiento agendado en recepción",
-                        "plan_tratamiento": procedimiento.nombre,
+                        "plan_tratamiento": tratamiento.nombre_general,
                         "observaciones": observaciones_caja,
                     },
                 )
 
                 DetalleAtencion.objects.create(
                     atencion=atencion,
-                    procedimiento=procedimiento,
+                    procedimiento=procedimiento_obj,
                     cantidad=cantidad,
                     arancel_aplicado=monto_unitario,
                 )
@@ -614,7 +634,7 @@ def facturacion_view(request):
         "clinica/facturacion.html",
         {
             "citas": citas_disponibles,
-            "procedimientos": procedimientos,
+            "tratamientos": tratamientos,
             "boletas": boletas,
             "estados_pago": BoletaClinica.ESTADO_PAGO_CHOICES,
             "medios_pago": BoletaClinica.MEDIO_PAGO_CHOICES,
@@ -716,3 +736,104 @@ def descargar_boleta_pdf_view(request, id_boleta):
     response["Content-Disposition"] = f'attachment; filename="boleta_{boleta.folio}.pdf"'
     return response
 
+
+@rol_requerido(Rol.ADMIN, Rol.RECEPCIONISTA)
+def gestionar_tratamientos_view(request):
+    tratamientos = Tratamiento.objects.filter(eliminado=False).order_by("nombre_general")
+    form = TratamientoForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+        nuevo_tratamiento = form.save()
+        registrar_evento_auditoria(
+            usuario=request.user,
+            accion="CREAR_TRATAMIENTO",
+            entidad_afectada="Tratamiento",
+            id_registro=str(nuevo_tratamiento.pk),
+            detalle=(
+                f"Tratamiento '{nuevo_tratamiento.nombre_general}' creado "
+                f"(Código: {nuevo_tratamiento.codigo or '—'}, Precio: ${nuevo_tratamiento.precio})"
+            ),
+            request=request,
+        )
+        messages.success(
+            request,
+            f"Tratamiento '{nuevo_tratamiento.nombre_general}' registrado correctamente.",
+        )
+        return redirect("gestionar_tratamientos")
+
+    return render(
+        request,
+        "clinica/tratamientos.html",
+        {"tratamientos": tratamientos, "form": form},
+    )
+
+
+@rol_requerido(Rol.ADMIN, Rol.RECEPCIONISTA)
+def editar_tratamiento_view(request, id_tratamiento):
+    tratamiento_obj = get_object_or_404(Tratamiento, id=id_tratamiento, eliminado=False)
+
+    if request.method == "POST":
+        form = TratamientoForm(request.POST, instance=tratamiento_obj)
+        if form.is_valid():
+            tratamiento_editado = form.save()
+            registrar_evento_auditoria(
+                usuario=request.user,
+                accion="EDITAR_TRATAMIENTO",
+                entidad_afectada="Tratamiento",
+                id_registro=str(tratamiento_editado.pk),
+                detalle=(
+                    f"Tratamiento '{tratamiento_editado.nombre_general}' actualizado "
+                    f"(Precio: ${tratamiento_editado.precio}, Activo: {tratamiento_editado.activo})"
+                ),
+                request=request,
+            )
+            messages.success(
+                request,
+                f"Tratamiento '{tratamiento_editado.nombre_general}' actualizado correctamente.",
+            )
+            return redirect("gestionar_tratamientos")
+    else:
+        form = TratamientoForm(instance=tratamiento_obj)
+
+    return render(
+        request,
+        "clinica/editar_tratamiento.html",
+        {"form": form, "tratamiento_obj": tratamiento_obj},
+    )
+
+
+@rol_requerido(Rol.ADMIN, Rol.RECEPCIONISTA)
+def toggle_estado_tratamiento_view(request, id_tratamiento):
+    if request.method == "POST":
+        objetivo = get_object_or_404(Tratamiento, id=id_tratamiento, eliminado=False)
+        objetivo.activo = not objetivo.activo
+        objetivo.save(update_fields=["activo"])
+        registrar_evento_auditoria(
+            usuario=request.user,
+            accion="CAMBIO_ESTADO_TRATAMIENTO",
+            entidad_afectada="Tratamiento",
+            id_registro=str(objetivo.pk),
+            detalle=f"Estado activo cambiado a {objetivo.activo} para '{objetivo.nombre_general}'",
+            request=request,
+        )
+        messages.success(request, f"Estado de '{objetivo.nombre_general}' actualizado.")
+    return redirect("gestionar_tratamientos")
+
+
+@rol_requerido(Rol.ADMIN)
+def eliminar_tratamiento_view(request, id_tratamiento):
+    if request.method == "POST":
+        objetivo = get_object_or_404(Tratamiento, id=id_tratamiento, eliminado=False)
+        objetivo.eliminado = True
+        objetivo.activo = False
+        objetivo.save(update_fields=["eliminado", "activo"])
+        registrar_evento_auditoria(
+            usuario=request.user,
+            accion="ELIMINAR_TRATAMIENTO",
+            entidad_afectada="Tratamiento",
+            id_registro=str(objetivo.pk),
+            detalle=f"Tratamiento eliminado lógicamente: '{objetivo.nombre_general}'",
+            request=request,
+        )
+        messages.success(request, f"Tratamiento '{objetivo.nombre_general}' eliminado correctamente.")
+    return redirect("gestionar_tratamientos")

@@ -16,4 +16,9 @@ urlpatterns = [
     path("facturacion/", views.facturacion_view, name="facturacion"),
     path("facturacion/<int:id_boleta>/pagar/", views.marcar_boleta_pagada_view, name="marcar_boleta_pagada"),
     path("facturacion/<int:id_boleta>/pdf/", views.descargar_boleta_pdf_view, name="descargar_boleta_pdf"),
+    path("tratamientos/", views.gestionar_tratamientos_view, name="gestionar_tratamientos"),
+    path("tratamientos/<int:id_tratamiento>/editar/", views.editar_tratamiento_view, name="editar_tratamiento"),
+    path("tratamientos/<int:id_tratamiento>/toggle-estado/", views.toggle_estado_tratamiento_view, name="toggle_estado_tratamiento"),
+    path("tratamientos/<int:id_tratamiento>/eliminar/", views.eliminar_tratamiento_view, name="eliminar_tratamiento"),
+
 ]

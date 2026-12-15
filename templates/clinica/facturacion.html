@@ -31,13 +31,13 @@
                         </select>
                     </div>
 
-                    <div class="mb-3">
+                     <div class="mb-3">
                         <label class="form-label fw-semibold">Tratamiento / Procedimiento</label>
-                        <select name="procedimiento_id" id="selectProcedimiento" class="form-select" required>
+                        <select name="tratamiento_id" id="selectTratamiento" class="form-select" required>
                             <option value="" data-arancel="">Selecciona un tratamiento...</option>
-                            {% for p in procedimientos %}
-                                <option value="{{ p.id_procedimiento }}" data-arancel="{{ p.arancel_base|floatformat:0 }}">
-                                    {{ p.nombre }} (Base: ${{ p.arancel_base|floatformat:0 }})
+                            {% for t in tratamientos %}
+                                <option value="{{ t.pk }}" data-arancel="{{ t.precio }}">
+                                    {{ t.nombre_general }} (Base: ${{ t.precio }})
                                 </option>
                             {% endfor %}
                         </select>
@@ -162,11 +162,11 @@
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {
-    const selectProc = document.getElementById("selectProcedimiento");
+    const selectTrat = document.getElementById("selectTratamiento");
     const inputMonto = document.getElementById("inputMontoUnitario");
-    if (selectProc && inputMonto) {
-        selectProc.addEventListener("change", function () {
-            const option = selectProc.options[selectProc.selectedIndex];
+    if (selectTrat && inputMonto) {
+        selectTrat.addEventListener("change", function () {
+            const option = selectTrat.options[selectTrat.selectedIndex];
             const arancel = option ? option.getAttribute("data-arancel") : "";
             if (arancel !== null) {
                 inputMonto.value = arancel;

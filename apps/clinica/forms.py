@@ -1,6 +1,29 @@
 from django import forms
 from apps.accounts.models import Rol, Usuario
-from .models import Atencion, FichaClinica, Paciente, Procedimiento
+from .models import Atencion, FichaClinica, Paciente, Procedimiento, Tratamiento
+
+
+class TratamientoForm(forms.ModelForm):
+    class Meta:
+        model = Tratamiento
+        fields = ["codigo", "nombre_general", "detalle", "precio", "activo"]
+        widgets = {
+            "codigo": forms.TextInput(attrs={"class": "form-control", "placeholder": "Ej: TRT-01"}),
+            "nombre_general": forms.TextInput(
+                attrs={"class": "form-control", "placeholder": "Ej: Limpieza dental / Destartraje"}
+            ),
+            "detalle": forms.Textarea(
+                attrs={
+                    "class": "form-control",
+                    "rows": 3,
+                    "placeholder": "Describe brevemente en qué consiste el procedimiento...",
+                }
+            ),
+            "precio": forms.NumberInput(
+                attrs={"class": "form-control", "min": "0", "step": "100", "placeholder": "Ej: 35000"}
+            ),
+            "activo": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+        }
 
 
 class PacienteForm(forms.ModelForm):
@@ -53,12 +76,12 @@ class CitaReservaForm(forms.Form):
         initial=30,
         widget=forms.NumberInput(attrs={"class": "form-control"}),
     )
-    motivo = forms.CharField(
-        label="Motivo",
-        max_length=200,
-        required=False,
-        initial="Consulta dental",
-        widget=forms.TextInput(attrs={"class": "form-control"}),
+    motivo = forms.ModelChoiceField(
+        label="Tratamiento / Motivo de la cita",
+        queryset=Tratamiento.objects.filter(activo=True, eliminado=False).order_by("nombre_general"),
+        required=True,
+        empty_label="Selecciona un tratamiento...",
+        widget=forms.Select(attrs={"class": "form-select"}),
     )
     observaciones = forms.CharField(
         label="Observaciones",
@@ -74,6 +97,12 @@ class CitaReservaForm(forms.Form):
         self.fields["odontologo"].empty_label = "Selecciona un odontólogo..."
         self.fields["odontologo"].label_from_instance = (
             lambda obj: getattr(obj, "nombre_completo", None) or obj.get_full_name() or obj.username
+        )
+        self.fields["motivo"].queryset = Tratamiento.objects.filter(
+            activo=True, eliminado=False
+        ).order_by("nombre_general")
+        self.fields["motivo"].label_from_instance = (
+            lambda obj: f"{obj.nombre_general} (${obj.precio:,})".replace(",", ".")
         )
 
 

@@ -124,6 +124,15 @@
 
                 {% if user.is_superuser or user.nombre_rol == "Recepcionista" or user.nombre_rol == "Admin" %}
                 <li class="nav-item">
+                    <a class="nav-link {% if request.resolver_match.url_name == 'gestionar_tratamientos' or request.resolver_match.url_name == 'editar_tratamiento' %}active{% endif %}" href="{% url 'gestionar_tratamientos' %}">
+                        <i class="bi bi-bandaid-fill"></i>
+                        <span>Tratamientos</span>
+                    </a>
+                </li>
+                {% endif %}
+
+                {% if user.is_superuser or user.nombre_rol == "Recepcionista" or user.nombre_rol == "Admin" %}
+                <li class="nav-item">
                     <a class="nav-link {% if request.resolver_match.url_name == 'calcular_subvencion' %}active{% endif %}" href="{% url 'calcular_subvencion' %}">
                         <i class="bi bi-calculator-fill"></i>
                         <span>Subvención SERPSALUD</span>
